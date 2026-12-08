@@ -5,10 +5,10 @@ PWA móvil para catalogar referencias de edificios cubanos, adjuntar modelos GLB
 ## Funciones
 - Catálogo local con ubicación, categoría, descripción, observaciones y estado.
 - Fotografías y modelos almacenados en IndexedDB; metadatos en localStorage.
-- Visor GLB con controles táctiles (el componente se descarga desde jsDelivr al usarlo por primera vez).
+- Visor GLB con controles táctiles mediante @google/model-viewer 4.1.0 (Apache-2.0), cargado desde jsDelivr al usarlo por primera vez.
 - Descarga del modelo original.
 - Filtros y estados de revisión.
-- PWA instalable y shell offline mediante Service Worker.
+- PWA instalable con icono SVG y shell offline mediante Service Worker.
 - Botón para comprobar y aplicar nuevas versiones.
 - Las actualizaciones del shell no borran localStorage ni IndexedDB.
 
