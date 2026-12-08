@@ -22,7 +22,7 @@
 - Es una PWA; no instala APK silenciosamente.
 
 ## Pendientes y límites
-- El visor usa @google/model-viewer desde jsDelivr. La primera carga del visor requiere internet.
+- El visor usa @google/model-viewer desde jsDelivr. La primera carga del visor requiere internet; después el Service Worker conserva en caché la biblioteca del visor para usos posteriores sin conexión.
 - GLB autocontenido recomendado; GLTF con recursos externos no se resuelve automáticamente.
 - Sin API, sincronización entre dispositivos ni respaldo remoto.
 - No se ha ejecutado una prueba física en el teléfono Android objetivo.
