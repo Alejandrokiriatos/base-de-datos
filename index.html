@@ -1,71 +1,13 @@
 <!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101820">
-  <meta name="description" content="Biblioteca y revisión de modelos 3D de arquitectura cubana.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
-  <title>Cuba 3D · Biblioteca</title>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brandmark">C3D</div>
-    <div><p class="eyebrow">ESTUDIO DE ARQUITECTURA DIGITAL</p><h1>Cuba 3D</h1></div>
-    <span class="local-tag">LOCAL</span>
-  </header>
-  <main>
-    <section class="intro">
-      <p class="eyebrow">BIBLIOTECA DE RECURSOS</p>
-      <h2>Construimos cada lugar con referencias reales.</h2>
-      <p>Organiza edificios, revisa modelos y registra correcciones antes de aprobarlos.</p>
-      <button class="primary" id="newItemBtn">＋ Añadir edificio</button>
-    </section>
-
-    <section class="stats" aria-label="Resumen">
-      <article><strong id="totalCount">0</strong><span>Recursos</span></article>
-      <article><strong id="reviewCount">0</strong><span>En revisión</span></article>
-      <article><strong id="approvedCount">0</strong><span>Aprobados</span></article>
-    </section>
-
-    <section class="toolbar">
-      <div><p class="eyebrow">CATÁLOGO</p><h2>Mis recursos</h2></div>
-      <select id="statusFilter" aria-label="Filtrar por estado">
-        <option value="all">Todos</option><option value="Pendiente">Pendientes</option>
-        <option value="En revisión">En revisión</option><option value="Cambios solicitados">Con cambios</option>
-        <option value="Aprobado">Aprobados</option>
-      </select>
-    </section>
-    <section id="resourceList" class="resource-list">
-      <div class="empty"><div class="empty-icon">⌂</div><h3>Tu biblioteca comienza aquí</h3><p>Añade el primer edificio que vamos a documentar.</p></div>
-    </section>
-
-    <section class="rule-card">
-      <span class="rule-icon">⌕</span><div><strong>Primero buscamos. Después creamos.</strong><p>Antes de producir cualquier recurso, investigamos si existe una base reutilizable y comprobamos su licencia.</p><a href="RESEARCH_FIRST_POLICY.md">Ver regla obligatoria →</a></div>
-    </section>
-  </main>
-
-  <dialog id="itemDialog">
-    <form id="itemForm">
-      <div class="dialog-head"><div><p class="eyebrow">NUEVO RECURSO</p><h2>Ficha del edificio</h2></div><button type="button" class="close" id="closeDialog" aria-label="Cerrar">×</button></div>
-      <label>Nombre del edificio o estructura<input name="name" required maxlength="90" placeholder="Ej. Vivienda tradicional de Wajay"></label>
-      <div class="two-col">
-        <label>Provincia<input name="province" value="La Habana"></label>
-        <label>Municipio<input name="municipality" placeholder="Boyeros"></label>
-      </div>
-      <label>Barrio o reparto<input name="neighborhood" placeholder="Wajay"></label>
-      <label>Categoría<select name="category"><option>Vivienda</option><option>Edificio público</option><option>Comercio</option><option>Patrimonio</option><option>Infraestructura</option><option>Mobiliario urbano</option><option>Vegetación</option><option>Otro</option></select></label>
-      <label>Descripción y detalles que debemos respetar<textarea name="description" rows="3" placeholder="Fachada, balcones, ventanas, materiales, estado de conservación..."></textarea></label>
-      <label>Fotografía de referencia<input name="reference" type="file" accept="image/*"></label>
-      <label>Modelo 3D (GLB/GLTF)<input name="model" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"></label>
-      <label>Observaciones iniciales<textarea name="notes" rows="3" placeholder="Qué debemos corregir o comprobar..."></textarea></label>
-      <button class="primary full" type="submit">Guardar ficha</button>
-      <p class="fineprint">Los datos se guardan localmente en este dispositivo. La sincronización en la nube se añadirá en otra fase.</p>
-    </form>
-  </dialog>
-  <dialog id="detailDialog"><div id="detailContent"></div></dialog>
-  <nav class="bottom-nav"><span class="active">⌂ <small>Biblioteca</small></span><a href="docs/MARKET_RESEARCH.md">⌕ <small>Investigación</small></a><a href="docs/APP_SCOPE.md">▤ <small>Proyecto</small></a></nav>
-  <script src="app.js"></script>
-</body>
-</html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101820"><meta name="description" content="Biblioteca y revisión de modelos 3D de arquitectura cubana."><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>Cuba 3D · Biblioteca</title></head>
+<body><header class="topbar"><div class="brandmark">C3D</div><div class="brand-copy"><p class="eyebrow">ESTUDIO DE ARQUITECTURA DIGITAL</p><h1>Cuba 3D</h1></div><button class="update-button" id="updateBtn" type="button">↻ Actualizar</button></header>
+<main><section class="intro"><p class="eyebrow">BIBLIOTECA DE RECURSOS</p><h2>Construimos cada lugar con referencias reales.</h2><p>Organiza edificios, revisa modelos, compara referencias y registra correcciones antes de aprobarlos.</p><button class="primary" id="newItemBtn" type="button">＋ Añadir edificio</button><p class="update-message" id="updateMessage" role="status" aria-live="polite">Aplicación lista.</p></section>
+<section class="stats" aria-label="Resumen"><article><strong id="totalCount">0</strong><span>Recursos</span></article><article><strong id="reviewCount">0</strong><span>En revisión</span></article><article><strong id="approvedCount">0</strong><span>Aprobados</span></article></section>
+<section class="toolbar"><div><p class="eyebrow">CATÁLOGO</p><h2>Mis recursos</h2></div><select id="statusFilter" aria-label="Filtrar por estado"><option value="all">Todos</option><option value="Pendiente">Pendientes</option><option value="En revisión">En revisión</option><option value="Cambios solicitados">Con cambios</option><option value="Aprobado">Aprobados</option></select></section>
+<section id="resourceList" class="resource-list"><div class="empty"><div class="empty-icon">⌂</div><h3>Tu biblioteca comienza aquí</h3><p>Añade el primer edificio que vamos a documentar.</p></div></section>
+<section class="rule-card"><span class="rule-icon">⌕</span><div><strong>Primero buscamos. Después creamos.</strong><p>Antes de producir cualquier recurso, investigamos si existe una base reutilizable y comprobamos su licencia.</p><a href="./RESEARCH_FIRST_POLICY.md">Ver regla obligatoria →</a></div></section><footer class="app-footer"><span id="appVersion">Cuba 3D · versión 1.0.1</span><span>Los datos de tu biblioteca permanecen en este dispositivo.</span></footer></main>
+<dialog id="itemDialog"><form id="itemForm"><div class="dialog-head"><div><p class="eyebrow">NUEVO RECURSO</p><h2>Ficha del edificio</h2></div><button type="button" class="close" id="closeDialog" aria-label="Cerrar">×</button></div>
+<label>Nombre del edificio o estructura<input name="name" required maxlength="90" placeholder="Ej. Vivienda tradicional de Wajay"></label><div class="two-col"><label>Provincia<input name="province" value="La Habana"></label><label>Municipio<input name="municipality" placeholder="Boyeros"></label></div><label>Barrio o reparto<input name="neighborhood" placeholder="Wajay"></label>
+<label>Categoría<select name="category"><option>Vivienda</option><option>Edificio público</option><option>Comercio</option><option>Patrimonio</option><option>Infraestructura</option><option>Mobiliario urbano</option><option>Vegetación</option><option>Otro</option></select></label><label>Descripción y detalles que debemos respetar<textarea name="description" rows="3" placeholder="Fachada, balcones, ventanas, materiales, estado de conservación..."></textarea></label><label>Fotografía de referencia<input name="reference" type="file" accept="image/*"></label><label>Modelo 3D (preferiblemente GLB)<input name="model" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"></label><p class="hint">GLB es el formato recomendado porque reúne geometría y materiales en un solo archivo. Un GLTF separado puede necesitar archivos adicionales.</p><label>Observaciones iniciales<textarea name="notes" rows="3" placeholder="Qué debemos corregir o comprobar..."></textarea></label><button class="primary full" type="submit">Guardar ficha</button><p class="fineprint">Los datos y archivos se guardan localmente. No se suben a ningún servidor.</p></form></dialog>
+<dialog id="detailDialog"><div id="detailContent"></div></dialog><nav class="bottom-nav"><span class="active">⌂ <small>Biblioteca</small></span><a href="./docs/MARKET_RESEARCH.md">⌕ <small>Investigación</small></a><a href="./docs/APP_SCOPE.md">▤ <small>Proyecto</small></a></nav>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script><script src="./app.js"></script></body></html>
