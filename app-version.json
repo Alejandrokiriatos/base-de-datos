@@ -1,5 +1,5 @@
 {
-  "version": "1.0.9",
+  "version": "1.1.0",
   "releaseDate": "2026-12-08",
-  "notes": "Wajay se sirve como GLB normal y reemplaza automáticamente la copia local anterior."
+  "notes": "Se corrige la orientación del modelo de Wajay para el estándar glTF (+Y arriba)."
 }
