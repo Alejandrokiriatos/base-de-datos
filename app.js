@@ -16,6 +16,39 @@ async function inflateGzip(blob){
  if(!window.pako)throw Error("No hay un descompresor gzip compatible en este navegador.");
  return new Blob([window.pako.ungzip(new Uint8Array(await blob.arrayBuffer()))],{type:"model/gltf-binary"});
 }
+function showSeedDiagnostic(error,file,stage,status){
+ const detail={
+  app:"Cuba 3D",
+  version:"1.0.7",
+  model:file,
+  stage,
+  httpStatus:status||"no disponible",
+  message:error?.message||String(error),
+  name:error?.name||"Error",
+  stack:error?.stack||"No disponible",
+  url:new URL(file,location.href).href,
+  online:navigator.onLine,
+  browser:navigator.userAgent,
+  time:new Date().toISOString(),
+  decompressionStream:("DecompressionStream"in window),
+  indexedDB:("indexedDB"in window)
+ };
+ const report=Object.entries(detail).map(([k,v])=>k+": "+v).join("\n");
+ const dlg=$("#diagnosticDialog"),out=$("#diagnosticText");
+ if(out)out.value=report;
+ if(dlg&&!dlg.open)dlg.showModal();
+ console.error("CUBA3D_WAJAY_DIAGNOSTIC",detail,error);
+}
+$("#copyDiagnostic")?.addEventListener("click",async()=>{
+ const field=$("#diagnosticText"),btn=$("#copyDiagnostic");
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(field.value);
+  else{field.focus();field.select();if(!document.execCommand("copy"))throw Error("Copia no disponible");}
+  btn.textContent="Copiado";
+ }catch(e){field.focus();field.select();btn.textContent="Selecciona y copia";console.warn("No se pudo copiar automáticamente",e)}
+});
+$("#closeDiagnostic")?.addEventListener("click",()=>$("#diagnosticDialog").close());
+
 async function seedDemoAssets(){
 
  const demos=[
@@ -28,18 +61,26 @@ async function seedDemoAssets(){
  let added=0;
  for(const d of demos){
   if(items.some(x=>x.id===d.id))continue;
+  let stage="iniciando",httpStatus="no disponible";
   try{
+   stage="descargando archivo";
    const response=await fetch(d.file);
-   if(!response.ok)throw Error("No se pudo descargar "+d.file);
+   httpStatus=response.status+" "+response.statusText;
+   if(!response.ok)throw Error("HTTP "+response.status+" al descargar "+d.file);
+   stage="leyendo archivo descargado";
    let blob=await response.blob();
+   if(!blob.size)throw Error("El archivo descargado está vacío.");
    if(d.compressed){
+    stage="descomprimiendo archivo gzip";
     blob=await inflateGzip(blob);
+    if(!blob.size)throw Error("La descompresión produjo un archivo vacío.");
    }
+   stage="guardando modelo en la base local";
    await blobWrite("models",d.id,blob);
    const wajay=d.id==="wajay-house-001";
    items.unshift({id:d.id,name:d.name,province:"La Habana",municipality:"Boyeros",neighborhood:wajay?"Wajay":"Biblioteca de prueba",category:d.category,description:wajay?"Prototipo arquitectónico preliminar basado en la documentación del INAV en Wajay. No es una réplica histórica validada; cubierta, portal y distribución son hipótesis visuales pendientes de revisión.":"Modelo genérico de referencia brasileña. NO es una reproducción de un edificio cubano ni de Wajay. Se incluye como base técnica para probar el visor y estudiar futuras adaptaciones.",notes:wajay?"Modelo conceptual creado para evaluación del usuario. Referencia documental: docs/WAJAY_HOUSE_001_SPEC.md. Pendiente de validar fachada y detalles con evidencia local.":"Procedencia: Kayque Rotondo, Low Poly City Kit. Licencia CC0 1.0. https://github.com/kayquer/kit-cidade-lowpoly. Adaptar solo después de contrastar con fotografías reales cubanas.",modelId:d.id,modelName:d.modelName,modelSize:blob.size,status:"Pendiente",createdAt:new Date().toISOString(),sourceUrl:wajay?"https://github.com/Alejandrokiriatos/base-de-datos/blob/main/docs/WAJAY_HOUSE_001_SPEC.md":"https://github.com/kayquer/kit-cidade-lowpoly",author:wajay?"Cuba 3D — prototipo conceptual":"Kayque Rotondo",license:wajay?"Modelo original de prototipo; no es una réplica validada":"CC0 1.0"});
    added++;
-  }catch(error){console.warn("No se pudo preparar el modelo de demostración",d.name,error);const msg=$("#updateMessage");if(msg&&d.id==="wajay-house-001")msg.textContent="No se pudo cargar el modelo de Wajay: "+error.message;}
+  }catch(error){console.warn("No se pudo preparar el modelo de demostración",d.name,error);const msg=$("#updateMessage");if(msg&&d.id==="wajay-house-001"){msg.textContent="No se pudo cargar el modelo de Wajay. Abre el informe de error.";showSeedDiagnostic(error,d.file,stage,httpStatus);}}
  }
  if(added){localStorage.setItem(KEY,JSON.stringify(items));render()}
  if(demos.every(d=>items.some(x=>x.id===d.id)))localStorage.setItem("cuba3d.demoAssetsSeeded.v1","yes");
