@@ -14,13 +14,13 @@ PWA móvil para catalogar referencias de edificios cubanos, adjuntar modelos GLB
 - Las actualizaciones del shell no borran localStorage ni IndexedDB.
 
 ## Publicación gratuita
-Puede alojarse como sitio estático en GitHub Pages, sujeto a las condiciones y cuotas vigentes de GitHub. No requiere servidor propio ni base de datos de pago. No se promete disponibilidad ilimitada ni que los servicios externos sean gratuitos para siempre.
+Está preparado un flujo de despliegue con GitHub Pages mediante GitHub Actions. Para activarlo, el propietario debe entrar en Settings → Pages y seleccionar GitHub Actions como fuente. El alojamiento está sujeto a las condiciones y cuotas vigentes de GitHub; no requiere servidor propio ni base de datos de pago. No se promete disponibilidad ilimitada ni que los servicios externos sean gratuitos para siempre.
 
 Para publicar una actualización: modificar los archivos, incrementar el campo version en app-version.json y publicar los cambios en la rama configurada para GitHub Pages. La aplicación comprobará la versión cuando el usuario pulse Actualizar. El Service Worker descargará los archivos del shell y los pondrá en caché antes de recargar. Hace falta conexión para descargar los archivos nuevos. Esta entrega es una PWA, no un APK.
 
 ## Protección de datos y limitaciones
 Los recursos se guardan en el almacenamiento del navegador. Borrar los datos del sitio, desinstalar el navegador o perder el dispositivo puede eliminar la biblioteca. La copia de seguridad se descarga manualmente como archivo JSON; guárdala fuera del teléfono. El límite por respaldo es 25 MB para proteger la memoria del móvil.
-Los modelos GLB autocontenidos son el formato recomendado. GLTF con archivos externos aún no se empaqueta automáticamente.
+Esta versión admite modelos GLB autocontenidos de hasta 40 MB; se recomienda mantenerlos mucho más ligeros para móviles modestos. GLTF no se acepta directamente: hay que convertirlo a GLB.
 El visor requiere conexión la primera vez. El catálogo y la interfaz principal pueden funcionar sin conexión después de su primera carga.
 No se ha validado todavía el rendimiento físico en el teléfono Android objetivo.
 
