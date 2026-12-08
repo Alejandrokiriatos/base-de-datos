@@ -33,7 +33,6 @@ async function seedDemoAssets(){
    if(!response.ok)throw Error("No se pudo descargar "+d.file);
    let blob=await response.blob();
    if(d.compressed){
-    if(!("DecompressionStream" in window))throw Error("Este navegador no permite descomprimir el modelo.");
     blob=await inflateGzip(blob);
    }
    await blobWrite("models",d.id,blob);
