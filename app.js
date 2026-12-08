@@ -7,21 +7,28 @@ async function blobWrite(store,id,blob){if(!blob||!blob.size)return;const d=awai
 async function blobRead(store,id){if(!id)return null;const d=await openDB();return new Promise((ok,no)=>{const r=d.transaction(store,"readonly").objectStore(store).get(id);r.onsuccess=()=>{d.close();ok(r.result||null)};r.onerror=()=>{const e=r.error;d.close();no(e)}})}
 async function blobDelete(store,id){if(!id)return;const d=await openDB();return new Promise(ok=>{const t=d.transaction(store,"readwrite");t.objectStore(store).delete(id);t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();ok()}})}
 async function seedDemoAssets(){
- if(localStorage.getItem("cuba3d.demoAssetsSeeded.v1")==="yes")return;
+
  const demos=[
  {id:"demo-casa-base-01",name:"Casa baja — modelo base de prueba",file:"./assets/demo/casa-base-01.glb",modelName:"casa-base-01.glb",category:"Vivienda",size:44148},
  {id:"demo-casa-base-02",name:"Casa de dos plantas — modelo base de prueba",file:"./assets/demo/casa-base-02.glb",modelName:"casa-base-02.glb",category:"Vivienda",size:43820},
- {id:"demo-tienda-esquina",name:"Tienda de esquina — modelo base de prueba",file:"./assets/demo/tienda-esquina-base.glb",modelName:"tienda-esquina-base.glb",category:"Comercio",size:47128}
+ {id:"demo-tienda-esquina",name:"Tienda de esquina — modelo base de prueba",file:"./assets/demo/tienda-esquina-base.glb",modelName:"tienda-esquina-base.glb",category:"Comercio",size:47128},
+ {id:"wajay-house-001",name:"Wajay — vivienda INAV (prototipo preliminar)",file:"./assets/demo/wajay-inav-concept-01.glb.gz",modelName:"wajay-inav-concept-01.glb",category:"Vivienda",size:34548,compressed:true}
  ];
+ if(demos.every(d=>items.some(x=>x.id===d.id)))return;
  let added=0;
  for(const d of demos){
   if(items.some(x=>x.id===d.id))continue;
   try{
    const response=await fetch(d.file);
    if(!response.ok)throw Error("No se pudo descargar "+d.file);
-   const blob=await response.blob();
+   let blob=await response.blob();
+   if(d.compressed){
+    if(!("DecompressionStream" in window))throw Error("Este navegador no permite descomprimir el modelo.");
+    blob=await new Response(new Blob([blob]).stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+   }
    await blobWrite("models",d.id,blob);
-   items.unshift({id:d.id,name:d.name,province:"La Habana",municipality:"Biblioteca de prueba",neighborhood:"Modelos base CC0",category:d.category,description:"Modelo genérico de referencia brasileña. NO es una reproducción de un edificio cubano ni de Wajay. Se incluye como base técnica para probar el visor y estudiar futuras adaptaciones.",notes:"Procedencia: Kayque Rotondo, Low Poly City Kit. Licencia CC0 1.0. https://github.com/kayquer/kit-cidade-lowpoly. Adaptar solo después de contrastar con fotografías reales cubanas.",modelId:d.id,modelName:d.modelName,modelSize:blob.size,status:"Pendiente",createdAt:new Date().toISOString(),sourceUrl:"https://github.com/kayquer/kit-cidade-lowpoly",author:"Kayque Rotondo",license:"CC0 1.0"});
+   const wajay=d.id==="wajay-house-001";
+   items.unshift({id:d.id,name:d.name,province:"La Habana",municipality:"Boyeros",neighborhood:wajay?"Wajay":"Biblioteca de prueba",category:d.category,description:wajay?"Prototipo arquitectónico preliminar basado en la documentación del INAV en Wajay. No es una réplica histórica validada; cubierta, portal y distribución son hipótesis visuales pendientes de revisión.":"Modelo genérico de referencia brasileña. NO es una reproducción de un edificio cubano ni de Wajay. Se incluye como base técnica para probar el visor y estudiar futuras adaptaciones.",notes:wajay?"Modelo conceptual creado para evaluación del usuario. Referencia documental: docs/WAJAY_HOUSE_001_SPEC.md. Pendiente de validar fachada y detalles con evidencia local.":"Procedencia: Kayque Rotondo, Low Poly City Kit. Licencia CC0 1.0. https://github.com/kayquer/kit-cidade-lowpoly. Adaptar solo después de contrastar con fotografías reales cubanas.",modelId:d.id,modelName:d.modelName,modelSize:blob.size,status:"Pendiente",createdAt:new Date().toISOString(),sourceUrl:wajay?"https://github.com/Alejandrokiriatos/base-de-datos/blob/main/docs/WAJAY_HOUSE_001_SPEC.md":"https://github.com/kayquer/kit-cidade-lowpoly",author:wajay?"Cuba 3D — prototipo conceptual":"Kayque Rotondo",license:wajay?"Modelo original de prototipo; no es una réplica validada":"CC0 1.0"});
    added++;
   }catch(error){console.warn("No se pudo preparar el modelo de demostración",d.name,error)}
  }
