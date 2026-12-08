@@ -6,6 +6,16 @@ function openDB(){return new Promise((ok,no)=>{if(!("indexedDB"in window)){no(Er
 async function blobWrite(store,id,blob){if(!blob||!blob.size)return;const d=await openDB();return new Promise((ok,no)=>{const t=d.transaction(store,"readwrite");t.objectStore(store).put(blob,id);t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{const e=t.error;d.close();no(e)}})}
 async function blobRead(store,id){if(!id)return null;const d=await openDB();return new Promise((ok,no)=>{const r=d.transaction(store,"readonly").objectStore(store).get(id);r.onsuccess=()=>{d.close();ok(r.result||null)};r.onerror=()=>{const e=r.error;d.close();no(e)}})}
 async function blobDelete(store,id){if(!id)return;const d=await openDB();return new Promise(ok=>{const t=d.transaction(store,"readwrite");t.objectStore(store).delete(id);t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();ok()}})}
+async function inflateGzip(blob){
+ if("DecompressionStream" in window){
+  try{return await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).blob()}catch(error){console.warn("Descompresión nativa falló; probando alternativa",error)}
+ }
+ if(!window.pako){
+  await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js";s.onload=resolve;s.onerror=()=>reject(Error("No se pudo cargar el descompresor alternativo"));document.head.appendChild(s)});
+ }
+ if(!window.pako)throw Error("No hay un descompresor gzip compatible en este navegador.");
+ return new Blob([window.pako.ungzip(new Uint8Array(await blob.arrayBuffer()))],{type:"model/gltf-binary"});
+}
 async function seedDemoAssets(){
 
  const demos=[
@@ -24,13 +34,13 @@ async function seedDemoAssets(){
    let blob=await response.blob();
    if(d.compressed){
     if(!("DecompressionStream" in window))throw Error("Este navegador no permite descomprimir el modelo.");
-    blob=await new Response(new Blob([blob]).stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+    blob=await inflateGzip(blob);
    }
    await blobWrite("models",d.id,blob);
    const wajay=d.id==="wajay-house-001";
    items.unshift({id:d.id,name:d.name,province:"La Habana",municipality:"Boyeros",neighborhood:wajay?"Wajay":"Biblioteca de prueba",category:d.category,description:wajay?"Prototipo arquitectónico preliminar basado en la documentación del INAV en Wajay. No es una réplica histórica validada; cubierta, portal y distribución son hipótesis visuales pendientes de revisión.":"Modelo genérico de referencia brasileña. NO es una reproducción de un edificio cubano ni de Wajay. Se incluye como base técnica para probar el visor y estudiar futuras adaptaciones.",notes:wajay?"Modelo conceptual creado para evaluación del usuario. Referencia documental: docs/WAJAY_HOUSE_001_SPEC.md. Pendiente de validar fachada y detalles con evidencia local.":"Procedencia: Kayque Rotondo, Low Poly City Kit. Licencia CC0 1.0. https://github.com/kayquer/kit-cidade-lowpoly. Adaptar solo después de contrastar con fotografías reales cubanas.",modelId:d.id,modelName:d.modelName,modelSize:blob.size,status:"Pendiente",createdAt:new Date().toISOString(),sourceUrl:wajay?"https://github.com/Alejandrokiriatos/base-de-datos/blob/main/docs/WAJAY_HOUSE_001_SPEC.md":"https://github.com/kayquer/kit-cidade-lowpoly",author:wajay?"Cuba 3D — prototipo conceptual":"Kayque Rotondo",license:wajay?"Modelo original de prototipo; no es una réplica validada":"CC0 1.0"});
    added++;
-  }catch(error){console.warn("No se pudo preparar el modelo de demostración",d.name,error)}
+  }catch(error){console.warn("No se pudo preparar el modelo de demostración",d.name,error);const msg=$("#updateMessage");if(msg&&d.id==="wajay-house-001")msg.textContent="No se pudo cargar el modelo de Wajay: "+error.message;}
  }
  if(added){localStorage.setItem(KEY,JSON.stringify(items));render()}
  if(demos.every(d=>items.some(x=>x.id===d.id)))localStorage.setItem("cuba3d.demoAssetsSeeded.v1","yes");
