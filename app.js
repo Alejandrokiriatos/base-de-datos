@@ -14,7 +14,28 @@ async function inflateGzip(blob){
   await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js";s.onload=resolve;s.onerror=()=>reject(Error("No se pudo cargar el descompresor alternativo"));document.head.appendChild(s)});
  }
  if(!window.pako)throw Error("No hay un descompresor gzip compatible en este navegador.");
- return new Blob([window.pako.ungzip(new Uint8Array(await blob.arrayBuffer()))],{type:"model/gltf-binary"});
+ const bytes=new Uint8Array(await blob.arrayBuffer());
+ try{
+  return new Blob([window.pako.ungzip(bytes)],{type:"model/gltf-binary"});
+ }catch(gzipError){
+  // Recuperación: algunos paquetes gzip llegan con CRC/ISIZE incorrectos,
+  // aunque el flujo DEFLATE interior conserve intacto el modelo.
+  try{
+   if(bytes.length<18||bytes[0]!==0x1f||bytes[1]!==0x8b||bytes[2]!==8)throw Error("Cabecera gzip no válida");
+   let offset=10;const flags=bytes[3];
+   if(flags&4){const extraLength=bytes[offset]|(bytes[offset+1]<<8);offset+=2+extraLength}
+   if(flags&8){while(offset<bytes.length&&bytes[offset]!==0)offset++;offset++}
+   if(flags&16){while(offset<bytes.length&&bytes[offset]!==0)offset++;offset++}
+   if(flags&2)offset+=2;
+   if(offset>=bytes.length-8)throw Error("No se encontró el bloque DEFLATE");
+   const raw=window.pako.inflateRaw(bytes.subarray(offset,bytes.length-8));
+   if(raw.length<4||raw[0]!==0x67||raw[1]!==0x6c||raw[2]!==0x54||raw[3]!==0x46)throw Error("El contenido descomprimido no tiene cabecera GLB válida");
+   console.warn("Modelo recuperado ignorando CRC/ISIZE incorrectos del contenedor gzip",gzipError);
+   return new Blob([raw],{type:"model/gltf-binary"});
+  }catch(recoveryError){
+   throw Error("GZIP_CRC_ERROR: "+(gzipError.message||gzipError)+"; recuperación DEFLATE: "+(recoveryError.message||recoveryError));
+  }
+ }
 }
 function showSeedDiagnostic(error,file,stage,status){
  const detail={
