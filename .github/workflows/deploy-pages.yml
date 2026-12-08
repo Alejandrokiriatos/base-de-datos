@@ -4,9 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -44,12 +42,14 @@ jobs:
           target.write_bytes(model)
           print(f'Generated {target}: {len(model)} bytes')
           PY
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Commit generated GLB for standard Pages deployment
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/demo/wajay-inav-concept-01.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Wajay model as standard GLB"
+            git push
+          else
+            echo "The standard GLB is already up to date."
+          fi
