@@ -17,30 +17,44 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Convert Wajay model to standard GLB
+      - name: Prepare standard Wajay GLB without overwriting validated model
         run: |
           python - <<'PY'
           import pathlib, struct, zlib
           source = pathlib.Path('assets/demo/wajay-inav-concept-01.glb.gz')
           target = pathlib.Path('assets/demo/wajay-inav-concept-01.glb')
-          data = source.read_bytes()
-          if data[:3] != bytes([31,139,8]): raise SystemExit('Invalid gzip header')
-          flags, offset = data[3], 10
-          if flags & 4:
-              extra = struct.unpack_from('<H', data, offset)[0]
-              offset += 2 + extra
-          if flags & 8: offset = data.index(bytes([0]), offset) + 1
-          if flags & 16: offset = data.index(bytes([0]), offset) + 1
-          if flags & 2: offset += 2
-          model = zlib.decompress(data[offset:-8], -15)
-          if model[:4] != b'glTF' or len(model) < 20:
-              raise SystemExit('Recovered payload has no valid GLB header')
-          declared = struct.unpack_from('<I', model, 8)[0]
-          if declared != len(model):
-              print(f'Fixing GLB total-length header: {declared} -> {len(model)}')
-              model = model[:8] + struct.pack('<I', len(model)) + model[12:]
-          target.write_bytes(model)
-          print(f'Generated {target}: {len(model)} bytes')
+
+          def validate(model):
+              if len(model) < 20 or model[:4] != b'glTF':
+                  raise SystemExit('Wajay GLB has no valid glTF header')
+              version, declared = struct.unpack_from('<II', model, 4)
+              if version != 2 or declared != len(model):
+                  raise SystemExit(f'Invalid GLB header: version={version}, declared={declared}, actual={len(model)}')
+
+          if target.exists():
+              model = target.read_bytes()
+              validate(model)
+              print(f'Keeping existing validated GLB: {len(model)} bytes')
+          else:
+              data = source.read_bytes()
+              if data[:3] != bytes([31,139,8]):
+                  raise SystemExit('Invalid gzip header')
+              flags, offset = data[3], 10
+              if flags & 4:
+                  extra = struct.unpack_from('<H', data, offset)[0]
+                  offset += 2 + extra
+              if flags & 8: offset = data.index(bytes([0]), offset) + 1
+              if flags & 16: offset = data.index(bytes([0]), offset) + 1
+              if flags & 2: offset += 2
+              model = zlib.decompress(data[offset:-8], -15)
+              if len(model) < 20 or model[:4] != b'glTF':
+                  raise SystemExit('Recovered payload has no valid GLB header')
+              declared = struct.unpack_from('<I', model, 8)[0]
+              if declared != len(model):
+                  model = model[:8] + struct.pack('<I', len(model)) + model[12:]
+              validate(model)
+              target.write_bytes(model)
+              print(f'Generated standard GLB from gzip: {len(model)} bytes')
           PY
       - name: Commit generated GLB for standard Pages deployment
         run: |
