@@ -7,6 +7,7 @@ PWA móvil para catalogar referencias de edificios cubanos, adjuntar modelos GLB
 - Fotografías y modelos almacenados en IndexedDB; metadatos en localStorage.
 - Visor GLB con controles táctiles mediante @google/model-viewer 4.1.0 (Apache-2.0), cargado desde jsDelivr la primera vez y conservado en caché para usos posteriores sin conexión.
 - Descarga del modelo original.
+- Copia de seguridad y restauración de fichas, fotografías y modelos adjuntos (límite de 25 MB por respaldo).
 - Filtros y estados de revisión.
 - PWA instalable con icono SVG y shell offline mediante Service Worker.
 - Botón para comprobar y aplicar nuevas versiones.
@@ -18,7 +19,7 @@ Puede alojarse como sitio estático en GitHub Pages, sujeto a las condiciones y 
 Para publicar una actualización: modificar los archivos, incrementar el campo version en app-version.json y publicar los cambios en la rama configurada para GitHub Pages. La aplicación comprobará la versión cuando el usuario pulse Actualizar. El Service Worker descargará los archivos del shell y los pondrá en caché antes de recargar. Hace falta conexión para descargar los archivos nuevos. Esta entrega es una PWA, no un APK.
 
 ## Protección de datos y limitaciones
-Los recursos se guardan en el almacenamiento del navegador. Borrar los datos del sitio, desinstalar el navegador o perder el dispositivo puede eliminar la biblioteca. Esta versión no sincroniza ni respalda automáticamente los datos en la nube.
+Los recursos se guardan en el almacenamiento del navegador. Borrar los datos del sitio, desinstalar el navegador o perder el dispositivo puede eliminar la biblioteca. La copia de seguridad se descarga manualmente como archivo JSON; guárdala fuera del teléfono. El límite por respaldo es 25 MB para proteger la memoria del móvil.
 Los modelos GLB autocontenidos son el formato recomendado. GLTF con archivos externos aún no se empaqueta automáticamente.
 El visor requiere conexión la primera vez. El catálogo y la interfaz principal pueden funcionar sin conexión después de su primera carga.
 No se ha validado todavía el rendimiento físico en el teléfono Android objetivo.
