@@ -15,7 +15,7 @@ PWA móvil para catalogar referencias de edificios cubanos, adjuntar modelos GLB
 ## Publicación gratuita
 Puede alojarse como sitio estático en GitHub Pages, sujeto a las condiciones y cuotas vigentes de GitHub. No requiere servidor propio ni base de datos de pago. No se promete disponibilidad ilimitada ni que los servicios externos sean gratuitos para siempre.
 
-Para publicar una actualización: modificar los archivos, incrementar el campo version en app-version.json y publicar los cambios en la rama configurada para GitHub Pages. La aplicación comprobará la versión cuando el usuario pulse Actualizar. Hace falta conexión para descargar los archivos nuevos. Esta entrega es una PWA, no un APK.
+Para publicar una actualización: modificar los archivos, incrementar el campo version en app-version.json y publicar los cambios en la rama configurada para GitHub Pages. La aplicación comprobará la versión cuando el usuario pulse Actualizar. El Service Worker descargará los archivos del shell y los pondrá en caché antes de recargar. Hace falta conexión para descargar los archivos nuevos. Esta entrega es una PWA, no un APK.
 
 ## Protección de datos y limitaciones
 Los recursos se guardan en el almacenamiento del navegador. Borrar los datos del sitio, desinstalar el navegador o perder el dispositivo puede eliminar la biblioteca. Esta versión no sincroniza ni respalda automáticamente los datos en la nube.
