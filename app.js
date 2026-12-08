@@ -78,7 +78,7 @@ async function seedDemoAssets(){
  {id:"demo-tienda-esquina",name:"Tienda de esquina — modelo base de prueba",file:"./assets/demo/tienda-esquina-base.glb",modelName:"tienda-esquina-base.glb",category:"Comercio",size:47128},
  {id:"wajay-house-001",name:"Wajay — vivienda INAV (prototipo preliminar)",file:"./assets/demo/wajay-inav-concept-01.glb",modelName:"wajay-inav-concept-01.glb",category:"Vivienda",size:34548,forceRefresh:true}
  ];
- if(demos.every(d=>items.some(x=>x.id===d.id)))return;
+ if(demos.every(d=>items.some(x=>x.id===d.id)&&!d.forceRefresh))return;
  let added=0;
  for(const d of demos){
   if(items.some(x=>x.id===d.id)&&!d.forceRefresh)continue;
