@@ -27,4 +27,10 @@ jobs:
           test -s service-worker.js
           grep -q 'id="updateBtn"' index.html
           grep -q 'id="itemForm"' index.html
+          grep -q 'id="backupBtn"' index.html
+          grep -q 'id="restoreBtn"' index.html
+          grep -q 'exportBackup' app.js
+          grep -q 'importBackup' app.js
           grep -q 'REFRESH_APP' service-worker.js
+          grep -q 'cuba3d-stage-' service-worker.js
+          ! grep -q 'indexedDB.deleteDatabase\|localStorage.clear' service-worker.js
