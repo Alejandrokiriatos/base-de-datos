@@ -19,6 +19,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Convert Wajay model to standard GLB
+        run: |
+          python - <<'PY'
+          import pathlib, struct, zlib
+          source = pathlib.Path('assets/demo/wajay-inav-concept-01.glb.gz')
+          target = pathlib.Path('assets/demo/wajay-inav-concept-01.glb')
+          data = source.read_bytes()
+          if data[:3] != bytes([31,139,8]): raise SystemExit('Invalid gzip header')
+          flags, offset = data[3], 10
+          if flags & 4:
+              extra = struct.unpack_from('<H', data, offset)[0]
+              offset += 2 + extra
+          if flags & 8: offset = data.index(bytes([0]), offset) + 1
+          if flags & 16: offset = data.index(bytes([0]), offset) + 1
+          if flags & 2: offset += 2
+          model = zlib.decompress(data[offset:-8], -15)
+          if model[:4] != b'glTF' or struct.unpack_from('<I', model, 8)[0] != len(model):
+              raise SystemExit('Recovered payload is not a valid GLB')
+          target.write_bytes(model)
+          print(f'Generated {target}: {len(model)} bytes')
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
