@@ -1,5 +1,5 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "releaseDate": "2026-12-08",
-  "notes": "Corrige la carga del prototipo de Wajay cuando el navegador Android no ofrece descompresión gzip nativa."
+  "notes": "Añade una ventana de diagnóstico y copia del error al fallar la carga del modelo de Wajay."
 }
