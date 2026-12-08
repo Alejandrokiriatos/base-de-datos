@@ -17,53 +17,48 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare standard Wajay GLB without overwriting validated model
+      - name: Restore and validate corrected Wajay GLB
         run: |
+          set -euo pipefail
+          # This commit contains the verified +Y-oriented GLB. Restore it explicitly;
+          # never regenerate over it from the older gzip source.
+          git show 941046f33e28c9aa93d6e90a8ac1d379c7b9ffbe:assets/demo/wajay-inav-concept-01.glb > assets/demo/wajay-inav-concept-01.glb
           python - <<'PY'
-          import pathlib, struct, zlib
-          source = pathlib.Path('assets/demo/wajay-inav-concept-01.glb.gz')
-          target = pathlib.Path('assets/demo/wajay-inav-concept-01.glb')
-
-          def validate(model):
-              if len(model) < 20 or model[:4] != b'glTF':
-                  raise SystemExit('Wajay GLB has no valid glTF header')
-              version, declared = struct.unpack_from('<II', model, 4)
-              if version != 2 or declared != len(model):
-                  raise SystemExit(f'Invalid GLB header: version={version}, declared={declared}, actual={len(model)}')
-
-          if target.exists():
-              model = target.read_bytes()
-              validate(model)
-              print(f'Keeping existing validated GLB: {len(model)} bytes')
-          else:
-              data = source.read_bytes()
-              if data[:3] != bytes([31,139,8]):
-                  raise SystemExit('Invalid gzip header')
-              flags, offset = data[3], 10
-              if flags & 4:
-                  extra = struct.unpack_from('<H', data, offset)[0]
-                  offset += 2 + extra
-              if flags & 8: offset = data.index(bytes([0]), offset) + 1
-              if flags & 16: offset = data.index(bytes([0]), offset) + 1
-              if flags & 2: offset += 2
-              model = zlib.decompress(data[offset:-8], -15)
-              if len(model) < 20 or model[:4] != b'glTF':
-                  raise SystemExit('Recovered payload has no valid GLB header')
-              declared = struct.unpack_from('<I', model, 8)[0]
-              if declared != len(model):
-                  model = model[:8] + struct.pack('<I', len(model)) + model[12:]
-              validate(model)
-              target.write_bytes(model)
-              print(f'Generated standard GLB from gzip: {len(model)} bytes')
+          import json, pathlib, struct
+          p = pathlib.Path('assets/demo/wajay-inav-concept-01.glb')
+          d = p.read_bytes()
+          if len(d) < 20 or d[:4] != b'glTF':
+              raise SystemExit('Invalid GLB magic/header')
+          version, declared = struct.unpack_from('<II', d, 4)
+          if version != 2 or declared != len(d):
+              raise SystemExit(f'Invalid GLB length/version: {version}, {declared}, {len(d)}')
+          json_len, json_type = struct.unpack_from('<II', d, 12)
+          if json_type != 0x4E4F534A:
+              raise SystemExit('Missing GLB JSON chunk')
+          doc = json.loads(d[20:20+json_len].decode('utf-8').rstrip(' \\0'))
+          rotation = doc['nodes'][0].get('rotation')
+          expected = [-0.7071067811865475, 0, 0, 0.7071067811865475]
+          if rotation != expected:
+              raise SystemExit(f'Wajay root rotation not found: {rotation}')
+          print(f'Validated corrected Wajay GLB: {len(d)} bytes; root rotation={rotation}')
           PY
-      - name: Commit generated GLB for standard Pages deployment
+      - name: Commit corrected GLB for standard Pages deployment
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/demo/wajay-inav-concept-01.glb
           if ! git diff --cached --quiet; then
-            git commit -m "Add Wajay model as standard GLB"
+            git commit -m "Restore corrected Wajay GLB asset"
             git push
           else
-            echo "The standard GLB is already up to date."
+            echo "Corrected Wajay GLB is already present."
           fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
