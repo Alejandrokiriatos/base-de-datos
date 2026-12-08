@@ -1,1 +1,5 @@
-{"version":"1.0.5","releaseDate":"2026-12-08","notes":"Mejora la compatibilidad al descargar y descomprimir el prototipo de Wajay en Android."}
+{
+  "version": "1.0.6",
+  "releaseDate": "2026-12-08",
+  "notes": "Corrige la carga del prototipo de Wajay cuando el navegador Android no ofrece descompresión gzip nativa."
+}
