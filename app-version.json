@@ -1,5 +1,5 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.8",
   "releaseDate": "2026-12-08",
-  "notes": "Añade una ventana de diagnóstico y copia del error al fallar la carga del modelo de Wajay."
+  "notes": "Recupera el modelo Wajay si el flujo gzip tiene checksum incorrecto pero el contenido GLB interno está intacto."
 }
