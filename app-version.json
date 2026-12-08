@@ -1,5 +1,5 @@
 {
-  "version": "1.0.8",
+  "version": "1.0.9",
   "releaseDate": "2026-12-08",
-  "notes": "Recupera el modelo Wajay si el flujo gzip tiene checksum incorrecto pero el contenido GLB interno está intacto."
+  "notes": "Wajay se sirve como GLB normal y reemplaza automáticamente la copia local anterior."
 }
