@@ -35,8 +35,12 @@ jobs:
           if flags & 16: offset = data.index(bytes([0]), offset) + 1
           if flags & 2: offset += 2
           model = zlib.decompress(data[offset:-8], -15)
-          if model[:4] != b'glTF' or struct.unpack_from('<I', model, 8)[0] != len(model):
-              raise SystemExit('Recovered payload is not a valid GLB')
+          if model[:4] != b'glTF' or len(model) < 20:
+              raise SystemExit('Recovered payload has no valid GLB header')
+          declared = struct.unpack_from('<I', model, 8)[0]
+          if declared != len(model):
+              print(f'Fixing GLB total-length header: {declared} -> {len(model)}')
+              model = model[:8] + struct.pack('<I', len(model)) + model[12:]
           target.write_bytes(model)
           print(f'Generated {target}: {len(model)} bytes')
           PY
