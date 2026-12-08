@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#101820"/>
+<path d="M76 348V194l180-104 180 104v154H76Z" fill="#e5ad63"/>
+<path d="M110 348V211l146-84 146 84v137H110Z" fill="#18242e"/>
+<path d="M146 348V232l110-63 110 63v116H146Z" fill="#d7d0c4"/>
+<path d="M176 348V252h52v96m56 0V252h52v96" fill="#101820"/>
+<path d="M110 214h292M146 250h220" stroke="#e5ad63" stroke-width="12" stroke-linecap="round"/>
+<text x="256" y="430" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="800" fill="#e5ad63">C3D</text>
+</svg>
