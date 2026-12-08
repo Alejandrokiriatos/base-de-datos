@@ -28,3 +28,11 @@ No se ha validado todavía el rendimiento físico en el teléfono Android objeti
 Sirve la carpeta por HTTPS o localhost. Abrir index.html directamente como archivo no habilita instalación PWA ni Service Worker.
 
 Antes de producir cualquier edificio, estructura, objeto o textura, buscar alternativas reutilizables, revisar licencias y documentar la decisión. Ver RESEARCH_FIRST_POLICY.md.
+
+
+## Modelos de prueba incluidos en la versión 1.0.3
+Al abrir la aplicación con conexión por primera vez, se incorporan automáticamente tres archivos GLB pequeños a la biblioteca local para comprobar la carga, giro, zoom y descarga del visor: una casa baja, una casa de dos plantas y una tienda de esquina. Proceden de **Low Poly City Kit**, de Kayque Rotondo, y están publicados bajo **CC0 1.0**. Cada archivo ocupa aproximadamente 43–47 KB y tiene entre 564 y 652 triángulos.
+
+**Aviso de fidelidad:** son modelos genéricos de un paquete brasileño, incluidos exclusivamente como bases técnicas para probar el visor y estudiar adaptaciones. No representan edificios cubanos reales ni deben aprobarse como modelos de Wajay. La arquitectura cubana específica se modelará/adaptará después de investigar referencias y validar cada fachada con fotografías reales.
+
+Fuente y licencia: https://github.com/kayquer/kit-cidade-lowpoly · CC0 1.0. Atribución voluntaria: Kayque Rotondo.

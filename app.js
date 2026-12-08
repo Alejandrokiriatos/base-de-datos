@@ -6,6 +6,29 @@ function openDB(){return new Promise((ok,no)=>{if(!("indexedDB"in window)){no(Er
 async function blobWrite(store,id,blob){if(!blob||!blob.size)return;const d=await openDB();return new Promise((ok,no)=>{const t=d.transaction(store,"readwrite");t.objectStore(store).put(blob,id);t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{const e=t.error;d.close();no(e)}})}
 async function blobRead(store,id){if(!id)return null;const d=await openDB();return new Promise((ok,no)=>{const r=d.transaction(store,"readonly").objectStore(store).get(id);r.onsuccess=()=>{d.close();ok(r.result||null)};r.onerror=()=>{const e=r.error;d.close();no(e)}})}
 async function blobDelete(store,id){if(!id)return;const d=await openDB();return new Promise(ok=>{const t=d.transaction(store,"readwrite");t.objectStore(store).delete(id);t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();ok()}})}
+async function seedDemoAssets(){
+ if(localStorage.getItem("cuba3d.demoAssetsSeeded.v1")==="yes")return;
+ const demos=[
+ {id:"demo-casa-base-01",name:"Casa baja — modelo base de prueba",file:"./assets/demo/casa-base-01.glb",modelName:"casa-base-01.glb",category:"Vivienda",size:44148},
+ {id:"demo-casa-base-02",name:"Casa de dos plantas — modelo base de prueba",file:"./assets/demo/casa-base-02.glb",modelName:"casa-base-02.glb",category:"Vivienda",size:43820},
+ {id:"demo-tienda-esquina",name:"Tienda de esquina — modelo base de prueba",file:"./assets/demo/tienda-esquina-base.glb",modelName:"tienda-esquina-base.glb",category:"Comercio",size:47128}
+ ];
+ let added=0;
+ for(const d of demos){
+  if(items.some(x=>x.id===d.id))continue;
+  try{
+   const response=await fetch(d.file);
+   if(!response.ok)throw Error("No se pudo descargar "+d.file);
+   const blob=await response.blob();
+   await blobWrite("models",d.id,blob);
+   items.unshift({id:d.id,name:d.name,province:"La Habana",municipality:"Biblioteca de prueba",neighborhood:"Modelos base CC0",category:d.category,description:"Modelo genérico de referencia brasileña. NO es una reproducción de un edificio cubano ni de Wajay. Se incluye como base técnica para probar el visor y estudiar futuras adaptaciones.",notes:"Procedencia: Kayque Rotondo, Low Poly City Kit. Licencia CC0 1.0. https://github.com/kayquer/kit-cidade-lowpoly. Adaptar solo después de contrastar con fotografías reales cubanas.",modelId:d.id,modelName:d.modelName,modelSize:blob.size,status:"Pendiente",createdAt:new Date().toISOString(),sourceUrl:"https://github.com/kayquer/kit-cidade-lowpoly",author:"Kayque Rotondo",license:"CC0 1.0"});
+   added++;
+  }catch(error){console.warn("No se pudo preparar el modelo de demostración",d.name,error)}
+ }
+ if(added){localStorage.setItem(KEY,JSON.stringify(items));render()}
+ if(items.some(x=>x.id.startsWith("demo-")))localStorage.setItem("cuba3d.demoAssetsSeeded.v1","yes");
+}
+
 async function photoUrl(x){if(x.photo)return x.photo;if(!x.photoId)return"";if(objectUrls.has(x.photoId))return objectUrls.get(x.photoId);const b=await blobRead("photos",x.photoId);if(!b)return"";const u=URL.createObjectURL(b);objectUrls.set(x.photoId,u);return u}
 
 function bytesToBase64(buffer){const bytes=new Uint8Array(buffer);let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));return btoa(binary)}
@@ -28,4 +51,4 @@ function cmp(a,b){const x=String(a).split(".").map(Number),y=String(b).split("."
 async function checkUpdate(){if(updateBusy)return;updateBusy=true;const btn=$("#updateBtn"),msg=$("#updateMessage");btn.disabled=true;btn.textContent="Comprobando…";msg.textContent="Buscando una versión nueva…";try{const r=await fetch("./app-version.json?check="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("Versión no disponible");const remote=await r.json(),current=localStorage.getItem("cuba3d.appVersion")||"1.0.2";if(cmp(remote.version,current)<=0){msg.textContent="Ya tienes la última versión ("+current+").";return}if(!("serviceWorker"in navigator)){msg.textContent="Este navegador no permite actualizar la PWA.";return}const reg=await navigator.serviceWorker.getRegistration();if(!reg){msg.textContent="Abre la aplicación desde su dirección HTTPS para actualizarla.";return}pendingVersion=remote.version;await reg.update();if(reg.waiting){msg.textContent="Aplicando la nueva versión…";reg.waiting.postMessage({type:"SKIP_WAITING"});return}if(reg.installing){msg.textContent="El navegador está preparando la actualización. Espera y vuelve a pulsar Actualizar.";return}if(reg.active){msg.textContent="Descargando archivos de la versión "+remote.version+"…";reg.active.postMessage({type:"REFRESH_APP",version:remote.version});return}msg.textContent="No se encontró un proceso de actualización activo."}catch(e){msg.textContent="No se pudo comprobar la actualización. Revisa la conexión e inténtalo de nuevo.";console.warn(e)}finally{updateBusy=false;btn.disabled=false;btn.textContent="↻ Actualizar"}}
 $("#updateBtn").addEventListener("click",checkUpdate);
 if("serviceWorker"in navigator&&location.protocol!=="file:"){window.addEventListener("load",async()=>{try{const reg=await navigator.serviceWorker.register("./service-worker.js");navigator.serviceWorker.addEventListener("controllerchange",()=>{localStorage.setItem("cuba3d.appVersion",pendingVersion);location.reload()});navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="APP_UPDATED"){localStorage.setItem("cuba3d.appVersion",event.data.version);$("#updateMessage").textContent="Actualización instalada. Recargando…";location.reload()}if(event.data?.type==="APP_UPDATE_FAILED")$("#updateMessage").textContent="No se pudo descargar todo. Tus datos locales siguen intactos."});if(!localStorage.getItem("cuba3d.appVersion"))localStorage.setItem("cuba3d.appVersion","1.0.2");$("#appVersion").textContent="Cuba 3D · versión "+(localStorage.getItem("cuba3d.appVersion")||"1.0.2");reg.update().catch(()=>{})}catch(e){console.warn("Service Worker no disponible",e)}})}
-render();
+render();seedDemoAssets().catch(error=>console.warn("Carga inicial de modelos:",error));
