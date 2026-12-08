@@ -11,7 +11,12 @@
 - Metadatos: localStorage.
 - Modelos y fotografías: IndexedDB.
 - El Service Worker administra archivos de la aplicación. Al activar una versión nueva, elimina únicamente cachés anteriores con prefijo cuba3d-shell-. No elimina las fichas ni los archivos de IndexedDB.
-- Si se borran los datos del sitio o del navegador, los datos locales pueden perderse. Aún no hay copia de seguridad automática.
+- Si se borran los datos del sitio o del navegador, los datos locales pueden perderse. La versión 1.0.2 incorpora exportación y restauración manual en JSON, con límite de 25 MB por respaldo; no hay respaldo automático en la nube.
+
+## Copias de seguridad
+- Exporta fichas, fotografías y modelos adjuntos en un archivo JSON.
+- Restaurar añade las fichas al catálogo actual; no sustituye ni borra las existentes.
+- Límite de 25 MB por archivo de respaldo para limitar consumo de memoria en móviles.
 
 ## Actualizaciones
 - El botón Actualizar consulta app-version.json sin caché y pide al Service Worker descargar y sustituir los archivos del shell.
