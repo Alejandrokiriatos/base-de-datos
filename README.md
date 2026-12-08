@@ -1,35 +1,29 @@
-# Cuba 3D Assets — aplicación de revisión
+# Cuba 3D — biblioteca y revisión de arquitectura
 
-Aplicación móvil-first para organizar y revisar una biblioteca de modelos 3D de arquitectura cubana.
+PWA móvil para catalogar referencias de edificios cubanos, adjuntar modelos GLB, revisarlos en un visor 3D y registrar correcciones.
 
-## Objetivo del MVP
-- Crear fichas de edificios y estructuras.
-- Registrar municipio, barrio, categoría y referencias fotográficas.
-- Adjuntar modelos 3D locales (GLB/GLTF) como archivos de trabajo.
-- Registrar observaciones y estado: pendiente, en revisión, cambios solicitados o aprobado.
-- Mantener un catálogo local en el dispositivo.
-- Preparar la futura sincronización con un servidor y un catálogo compartido.
+## Funciones
+- Catálogo local con ubicación, categoría, descripción, observaciones y estado.
+- Fotografías y modelos almacenados en IndexedDB; metadatos en localStorage.
+- Visor GLB con controles táctiles (el componente se descarga desde jsDelivr al usarlo por primera vez).
+- Descarga del modelo original.
+- Filtros y estados de revisión.
+- PWA instalable y shell offline mediante Service Worker.
+- Botón para comprobar y aplicar nuevas versiones.
+- Las actualizaciones del shell no borran localStorage ni IndexedDB.
 
-## Estado actual
-Primera base PWA: catálogo local, formularios y registro de revisiones. El visor 3D y la sincronización remota se incorporarán después de comparar motores, bibliotecas y servicios disponibles en el estudio de mercado. No se ha elegido ni integrado todavía un motor 3D.
+## Publicación gratuita
+Puede alojarse como sitio estático en GitHub Pages, sujeto a las condiciones y cuotas vigentes de GitHub. No requiere servidor propio ni base de datos de pago. No se promete disponibilidad ilimitada ni que los servicios externos sean gratuitos para siempre.
+
+Para publicar una actualización: modificar los archivos, incrementar el campo version en app-version.json y publicar los cambios en la rama configurada para GitHub Pages. La aplicación comprobará la versión cuando el usuario pulse Actualizar. Hace falta conexión para descargar los archivos nuevos. Esta entrega es una PWA, no un APK.
+
+## Protección de datos y limitaciones
+Los recursos se guardan en el almacenamiento del navegador. Borrar los datos del sitio, desinstalar el navegador o perder el dispositivo puede eliminar la biblioteca. Esta versión no sincroniza ni respalda automáticamente los datos en la nube.
+Los modelos GLB autocontenidos son el formato recomendado. GLTF con archivos externos aún no se empaqueta automáticamente.
+El visor requiere conexión la primera vez. El catálogo y la interfaz principal pueden funcionar sin conexión después de su primera carga.
+No se ha validado todavía el rendimiento físico en el teléfono Android objetivo.
 
 ## Cómo probar
-Abre `index.html` en un navegador moderno. Para instalarla como PWA y probar el modo offline, sirve la carpeta por HTTPS o desde localhost.
+Sirve la carpeta por HTTPS o localhost. Abrir index.html directamente como archivo no habilita instalación PWA ni Service Worker.
 
-## Regla obligatoria: investigar antes de crear
-Antes de modelar o encargar cualquier edificio, estructura, objeto, textura o recurso:
-1. Buscar modelos y paquetes existentes.
-2. Revisar licencia, atribución, uso comercial y posibilidad de modificación.
-3. Comparar calidad, formato, escala, nivel de detalle y compatibilidad móvil.
-4. Documentar candidatos y decidir si se reutiliza, adapta o crea desde cero.
-5. Solo entonces comenzar la producción, dejando constancia de por qué no sirve una alternativa existente cuando se descarte.
-
-Ver [RESEARCH_FIRST_POLICY.md](RESEARCH_FIRST_POLICY.md).
-
-## Estructura
-- `index.html`: interfaz de la aplicación.
-- `styles.css`: diseño adaptable a móviles.
-- `app.js`: catálogo y flujo de revisión local.
-- `manifest.webmanifest`: instalación PWA.
-- `service-worker.js`: caché básica de la aplicación.
-- `docs/`: metodología, estudio de mercado y decisiones técnicas.
+Antes de producir cualquier edificio, estructura, objeto o textura, buscar alternativas reutilizables, revisar licencias y documentar la decisión. Ver RESEARCH_FIRST_POLICY.md.
