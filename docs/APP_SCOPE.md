@@ -14,8 +14,9 @@
 - Si se borran los datos del sitio o del navegador, los datos locales pueden perderse. Aún no hay copia de seguridad automática.
 
 ## Actualizaciones
-- El botón Actualizar consulta app-version.json sin caché y pide al Service Worker comprobar archivos nuevos.
-- Una nueva versión del Service Worker se activa y recarga la aplicación cuando está lista.
+- El botón Actualizar consulta app-version.json sin caché y pide al Service Worker descargar y sustituir los archivos del shell.
+- El botón envía al Service Worker una orden para descargar los archivos del shell desde la red y sustituir la caché; después recarga la app. Si llega un Service Worker nuevo, también puede activarlo.
+- El campo version de app-version.json debe incrementarse en cada publicación.
 - La actualización no cambia la clave de datos ni borra IndexedDB/localStorage.
 - Requiere HTTPS y conexión para descargar archivos.
 - Es una PWA; no instala APK silenciosamente.
